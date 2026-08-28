@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwingAlgo - Trade Smarter with AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 bg-emerald-500 rounded-lg flex items-center justify-center font-bold">SA</div>
+      <span class="text-lg font-bold">Swing<span class="text-emerald-400">Algo</span></span>
+    </div>
+    <div id="nav-auth">
+      <button onclick="showLogin()" class="px-4 py-2 text-sm border border-slate-600 rounded-lg hover:bg-slate-800">Login</button>
+      <button onclick="showRegister()" class="px-4 py-2 text-sm bg-emerald-500 hover:bg-emerald-600 rounded-lg ml-2">Register</button>
+    </div>
+    <div id="nav-user" class="hidden items-center gap-3">
+      <span id="user-email" class="text-sm text-slate-300"></span>
+      <button onclick="logout()" class="px-3 py-1.5 text-sm bg-red-600 hover:bg-red-700 rounded-lg">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div class="bg-slate-900 p-8 rounded-2xl w-full max-w-md border border-slate-700">
+      <h2 id="modal-title" class="text-2xl font-bold mb-6 text-center">Login</h2>
+      
+      <input id="email" type="email" placeholder="Email" class="w-full mb-4 px-4 py-3 bg-slate-800 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
+      <input id="password" type="password" placeholder="Password" class="w-full mb-6 px-4 py-3 bg-slate-800 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-500">
+      
+      <button id="auth-btn" onclick="handleAuth()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 rounded-lg font-semibold mb-4">
+        Login
+      </button>
+      
+      <p class="text-center text-sm text-slate-400">
+        <span id="switch-text">Don't have an account?</span>
+        <button onclick="toggleAuthMode()" class="text-emerald-400 hover:underline ml-1">Register</button>
+      </p>
+      
+      <button onclick="closeModal()" class="mt-4 w-full text-sm text-slate-500 hover:text-white">Cancel</button>
+      <p id="auth-error" class="text-red-400 text-sm mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-6xl mx-auto px-4 py-12 text-center">
+    <h1 class="text-4xl md:text-5xl font-bold mb-4">
+      Trade Smarter with <span class="text-emerald-400">AI-Powered</span> Swing Algorithms
+    </h1>
+    <p class="text-slate-400 text-lg mb-10">Login karke full features access karo</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+      <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div class="text-2xl font-bold text-emerald-400">4200+</div>
+        <div class="text-sm text-slate-400">Traders</div>
+      </div>
+      <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div class="text-2xl font-bold text-emerald-400">₹5Cr+</div>
+        <div class="text-sm text-slate-400">Profits</div>
+      </div>
+      <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div class="text-2xl font-bold text-emerald-400">78%</div>
+        <div class="text-sm text-slate-400">Win Rate</div>
+      </div>
+      <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div class="text-2xl font-bold text-emerald-400">24/7</div>
+        <div class="text-sm text-slate-400">Support</div>
+      </div>
+    </div>
+
+    <div id="dashboard" class="
