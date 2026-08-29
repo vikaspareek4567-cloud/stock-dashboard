@@ -66,22 +66,45 @@ elif menu == "Stock Chart & Analysis":
             st.plotly_chart(fig, use_container_width=True)
 
 elif menu == "Fundamental Ratios":
-    st.subheader("📑 Fundamental & Financial Ratios")
-    st.markdown("वीडियो की तरह यहां कंपनियों के मुख्य रेश्यो और फंडामेंटल आंकड़ों की जानकारी मिलेगी.")
+    st.subheader("📑 Live Fundamental & Financial Ratios")
+    st.markdown("यहाँ किसी भी कंपनी का टिकर दर्ज करके उसके असली लाइव फंडामेंटल रेश्यो देखे जा सकते हैं।")
     
-    comp = st.text_input("Enter Company Name for Ratios", "Reliance Industries")
-    if comp:
-        st.write(f"**{comp}** के मुख्य वित्तीय अनुपात (Financial Ratios):")
-        
-        ratio_data = {
-            "Ratio Type": ["Price to Earnings (P/E)", "Price to Book (P/B)", "Debt to Equity", "Return on Equity (ROE)", "Dividend Yield"],
-            "Value (Approx)": ["28.5", "3.2", "0.45", "15.2%", "0.6%"]
-        }
-        st.table(pd.DataFrame(ratio_data))
+    comp_ticker = st.text_input("Enter Stock Ticker for Live Ratios (e.g., RELIANCE.NS, TCS.NS)", "RELIANCE.NS")
+    
+    if st.button("Fetch Live Ratios"):
+        try:
+            stock_obj = yf.Ticker(comp_ticker)
+            info = stock_obj.info
+            
+            pe = info.get("trailingPE", "N/A")
+            pb = info.get("priceToBook", "N/A")
+            de = info.get("debtToEquity", "N/A")
+            roe = info.get("returnOnEquity", "N/A")
+            div_yield = info.get("dividendYield", "N/A")
+            market_cap = info.get("marketCap", "N/A")
+            
+            if market_cap != "N/A":
+                market_cap = f"₹{market_cap / 1e7:,.2f} Cr"
+                
+            if roe != "N/A":
+                roe = f"{roe * 100:.2f}%"
+                
+            if div_yield != "N/A":
+                div_yield = f"{div_yield * 100:.2f}%"
+
+            ratio_data = {
+                "Financial Metric": ["Market Cap", "Price to Earnings (P/E)", "Price to Book (P/B)", "Debt to Equity", "Return on Equity (ROE)", "Dividend Yield"],
+                "Live Value": [market_cap, pe, pb, de, roe, div_yield]
+            }
+            st.success(f"Successfully fetched live data for **{comp_ticker}**")
+            st.table(pd.DataFrame(ratio_data))
+            
+        except Exception as e:
+            st.error(f"डेटा फेच करने में त्रुटि आई: {e}")
 
 elif menu == "Company Announcements & AI Summary":
     st.subheader("🤖 Company Announcements & AI Insights")
-    st.markdown("जैसे वीडियो में 100 पन्नों की रिपोर्ट को एआई के जरिए शॉर्ट में पढ़ा जाता है, वैसे ही यहाँ लेटेस्ट कॉर्पोरेट अनाउंसमेंट्स की एआई समरी मिलेगी.")
+    st.markdown("यहाँ लेटेस्ट कॉर्पोरेट अनाउंसमेंट्स की समरी मिलेगी.")
     
     selected_company = st.selectbox("Select Company", ["Reliance Industries", "Tata Motors", "Infosys", "Adani Enterprises"])
     
@@ -89,7 +112,7 @@ elif menu == "Company Announcements & AI Summary":
         st.info(f"📌 **{selected_company}** - Latest Corporate Filing & AI Summary")
         
         st.markdown("#### ⚡ AI Quick Summary:")
-        st.success("• **Revenue Growth:** कंपनी ने पिछले क्वार्टर की तुलना में रेवेन्यू में 20% की शानदार बढ़ोतरी दर्ज की है.\n• **Acquisition / Expansion:** नया बिजनेस एक्विजिशन पूरा होने से आने वाले महीनों में मार्जिन और मजबूत होने की उम्मीद है.\n• **Impact:** **Positive (सकारात्मक)** - लॉन्ग टर्म और स्विंग ट्रेडर्स के लिए यह एक अच्छा सेटअप हो सकता है.")
+        st.success("• **Revenue Growth:** कंपनी ने पिछले क्वार्टर की तुलना में रेवेन्यू में मजबूत बढ़ोतरी दर्ज की है.\n• **Acquisition / Expansion:** नया बिजनेस एक्विजिशन पूरा होने से आने वाले महीनों में मार्जिन और मजबूत होने की उम्मीद है.\n• **Impact:** **Positive (सकारात्मक)** - लॉन्ग टर्म और स्विंग ट्रेडर्स के लिए यह एक अच्छा सेटअप हो सकता है.")
         
         st.markdown("---")
         st.markdown("📂 **Recent Announcements List:**")
@@ -102,7 +125,7 @@ elif menu == "Company Announcements & AI Summary":
 
 elif menu == "Swing Algo Screener":
     st.subheader("🎯 Swing Algo Setup Screener")
-    st.markdown("वीडियो में बताए गए नियमों (जैसे VCP, Rocket Base, और IPO Base) के आधार पर चुने गए स्टॉक्स की लिस्ट.")
+    st.markdown("नियमों के आधार पर चुने गए स्टॉक्स की लिस्ट.")
     
     setup_type = st.selectbox("Select Trading Setup", ["VCP (Volatility Contraction)", "Rocket Base", "IPO Base Setup"])
     
@@ -119,7 +142,7 @@ elif menu == "Swing Algo Screener":
 
 elif menu == "Sector Rotation & Sub-Industries":
     st.subheader("🔄 Sector Rotation & Niche Sub-Industries")
-    st.markdown("बड़े सेक्टर्स के बजाय बिल्कुल खास और स्पेसिफिक सब-इंडस्ट्रीज (जैसे ट्रैक्टर्स, फाइन ज्वेलरी, नेटवर्किंग आदि) की परफॉर्मेंस ट्रैक करें.")
+    st.markdown("खास सब-इंडस्ट्रीज की परफॉर्मेंस ट्रैक करें.")
     
     sub_sector = st.selectbox("Select Niche Sub-Industry", [
         "Tractors & Farm Equipment", 
@@ -141,7 +164,7 @@ elif menu == "Sector Rotation & Sub-Industries":
 
 elif menu == "Community Trades & Backtest PNL":
     st.subheader("📈 Community Trades & Backtested PNL Record")
-    st.markdown("वीडियो की तरह सभी पास्ट ट्रेड्स के टारगेट्स, स्टॉपलॉस और महीने के कुल प्रॉफिटेबिलिटी का रिकॉर्ड.")
+    st.markdown("सभी पास्ट ट्रेड्स के टारगेट्स और प्रॉफिटेबिलिटी का रिकॉर्ड.")
     
     col1, col2 = st.columns(2)
     col1.metric("Last Month Algo Return", "+25.4%", "Profitable")
@@ -159,26 +182,32 @@ elif menu == "Community Trades & Backtest PNL":
     st.table(pd.DataFrame(backtest_data))
 
 elif menu == "AI Fundamental Chatbot":
-    st.subheader("💬 AI Fundamental & P&L Analysis Chatbot")
-    st.markdown("वीडियो की तरह यहाँ कंपनी का नाम चुनकर उसके पीएंडएल स्टेटमेंट, बैलेंस शीट और रेश्यो का एआई विश्लेषण प्राप्त करें.")
+    st.subheader("💬 Live AI Fundamental & Financial Health Chatbot")
+    st.markdown("यहाँ टिकर दर्ज करें और Yahoo Finance के लाइव डेटा के आधार पर एआई विश्लेषण प्राप्त करें।")
     
-    chat_company = st.text_input("Enter Company for AI Analysis", "Reliance Industries")
-    analysis_type = st.selectbox("Select Analysis Focus", [
-        "P&L Statement & Revenue Growth", 
-        "Balance Sheet & Debt Status", 
-        "Shareholding Pattern Analysis", 
-        "Overall Financial Health Summary"
-    ])
+    chat_ticker = st.text_input("Enter Stock Ticker for AI Analysis", "TCS.NS")
     
-    if st.button("Generate AI Insights"):
-        st.info(f"🤖 Analyzing **{chat_company}** for *{analysis_type}*...")
-        
-        st.markdown("#### 📊 AI Observation & Insights:")
-        st.success(f"• **Revenue Growth:** {chat_company} ने मजबूत ऑपरेटिंग परफॉर्मेंस दिखाई है और पिछले वित्त वर्ष की तुलना में मार्जिन में सुधार हुआ है.\n• **Core Observation:** बैलेंस शीट मजबूत स्थिति में है और कैपिटल एलोकेशन सही दिशा में चल रहा है.\n• **Investor Takeaway:** लॉन्ग टर्म और स्विंग ट्रेडिंग दृष्टिकोण से यह डेटा सकारात्मक माना जा सकता है.")
+    if st.button("Generate Live AI Insights"):
+        try:
+            stock = yf.Ticker(chat_ticker)
+            info = stock.info
+            name = info.get("longName", chat_ticker)
+            sector = info.get("sector", "N/A")
+            pe = info.get("trailingPE", "N/A")
+            profit_margins = info.get("profitMargins", "N/A")
+            if profit_margins != "N/A":
+                profit_margins = f"{profit_margins * 100:.2f}%"
+                
+            st.info(f"🤖 Analyzing **{name} ({chat_ticker})** under Sector: *{sector}*...")
+            
+            st.markdown("#### 📊 Live Financial Insights:")
+            st.success(f"• **PE Valuation:** इस समय स्टॉक का P/E रेश्यो **{pe}** है।\n• **Profit Margins:** कंपनी का नेट प्रॉफिट मार्जिन **{profit_margins}** रिकॉर्ड किया गया है.\n• **Investor Takeaway:** लाइव फंडामेंटल डेटा के अनुसार यह कंपनी अपने सेक्टर में एक्टिव स्थिति में है।")
+        except Exception as e:
+            st.error(f"एनालिसिस जनरेट करने में त्रुटि: {e}")
 
 elif menu == "Watchlist & Portfolio Tracker":
     st.subheader("⭐ Custom Watchlist & Portfolio Tracker")
-    st.markdown("अपनी चुनिंदा कंपनियों की वॉचलिस्ट बनाएं और उन पर लगातार नजर रखें.")
+    st.markdown("अपनी चुनिंदा कंपनियों की वॉचलिस्ट बनाएं।")
     
     new_stock = st.text_input("Add Stock to Watchlist (e.g., INFY.NS, TCS.NS)", "RELIANCE.NS")
     if st.button("Add to Watchlist"):
@@ -189,14 +218,13 @@ elif menu == "Watchlist & Portfolio Tracker":
     watchlist_data = {
         "StockSymbol": ["RELIANCE.NS", "TATAMOTORS.NS", "ITC.NS", "SBIN.NS"],
         "Sector": ["Refineries", "Automobile", "FMCG", "Banking"],
-        "Added Via": ["Swing Setup", "Manual", "Screener", "VCP Base"],
         "Status": ["Tracking", "Active Breakout", "Consolidating", "Bullish"]
     }
     st.table(pd.DataFrame(watchlist_data))
 
 elif menu == "IPO & Market News Feed":
     st.subheader("📰 IPO & Real-Time Market News Feed")
-    st.markdown("वीडियो की तरह लेटेस्ट आईपीओ अपडेट्स और मार्केट की महत्वपूर्ण खबरें एक ही जगह पर देखें.")
+    st.markdown("लेटेस्ट आईपीओ अपडेट्स और मार्केट की महत्वपूर्ण खबरें।")
     
     st.markdown("🔥 **Latest Market & Economy News:**")
     news_data = {
@@ -217,7 +245,7 @@ elif menu == "IPO & Market News Feed":
 
 elif menu == "Export & Download Reports":
     st.subheader("📥 Export & Download Reports")
-    st.markdown("अपने बैकटेस्ट रिकॉर्ड या वॉचलिस्ट डेटा को आसानी से CSV फाइल के रूप में डाउनलोड करें।")
+    st.markdown("अपने बैकटेस्ट रिकॉर्ड या वॉचलिस्ट डेटा को CSV फाइल के रूप में डाउनलोड करें।")
     
     export_option = st.selectbox("Select Report to Download", ["Backtest PNL Record", "Watchlist Data"])
     
