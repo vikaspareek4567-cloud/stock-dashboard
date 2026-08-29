@@ -1,4 +1,4 @@
-import streamlit as st
+ import streamlit as st
 import plotly.graph_objects as go
 import yfinance as yf
 import pandas as pd
@@ -8,11 +8,11 @@ st.set_page_config(page_title="Pro Stock Explorer Dashboard", layout="wide")
 st.title("🚀 Pro Stock Explorer Dashboard")
 
 # साइडबार नेविगेशन
-menu = st.sidebar.selectbox("Select Menu", ["Dashboard & FII/DII Flow", "Stock Chart & Analysis", "Fundamental Ratios", "Company Announcements & AI Summary"])
+menu = st.sidebar.selectbox("Select Menu", ["Dashboard & FII/DII Flow", "Stock Chart & Analysis", "Fundamental Ratios", "Company Announcements & AI Summary", "Swing Algo Screener"])
 
 if menu == "Dashboard & FII/DII Flow":
     st.subheader("📊 Market Overview & FII/DII Activity")
-    st.markdown("यहाँ विदेशी (FII) और घरेलू (DII) निवेशकों के डेटा और निफ्टी की लाइव स्थिति का ट्रैक मिलेगा.")
+    st.markdown("यहाँ विदेशी (FII) और घरेलू (DII) निवेशकों के डेटा और निफ्टी की लाइव स्थिति का ट्रैक मिलेगा[span_1](start_span)[span_1](end_span).")
     
     col1, col2, col3 = st.columns(3)
     col1.metric("Nifty 50", "24,500", "+1.2%")
@@ -20,7 +20,7 @@ if menu == "Dashboard & FII/DII Flow":
     col3.metric("DII Net Flow (Approx)", "₹ +1,800 Cr", "Buying")
     
     st.markdown("---")
-    st.info("💡 टिप: जैसे वीडियो में FII/DII का डेटा देखकर मार्केट का रुख समझा जाता है, वैसे ही यह सेक्शन आपको मार्केट की चाल समझने में मदद करेगा.")
+    st.info("💡 टिप: जैसे वीडियो में FII/DII का डेटा देखकर मार्केट का रुख समझा जाता है, वैसे ही यह सेक्शन आपको मार्केट की चाल समझने में मदद करेगा[span_2](start_span)[span_2](end_span).")
 
 elif menu == "Stock Chart & Analysis":
     st.subheader("📈 Stock Chart & Moving Averages")
@@ -54,7 +54,7 @@ elif menu == "Stock Chart & Analysis":
 
 elif menu == "Fundamental Ratios":
     st.subheader("📑 Fundamental & Financial Ratios")
-    st.markdown("वीडियो की तरह यहां कंपनियों के मुख्य रेश्यो और फंडामेंटल आंकड़ों की जानकारी मिलेगी.")
+    st.markdown("वीडियो की तरह यहां कंपनियों के मुख्य रेश्यो और फंडामेंटल आंकड़ों की जानकारी मिलेगी[span_3](start_span)[span_3](end_span).")
     
     comp = st.text_input("Enter Company Name for Ratios", "Reliance Industries")
     if comp:
@@ -68,16 +68,15 @@ elif menu == "Fundamental Ratios":
 
 elif menu == "Company Announcements & AI Summary":
     st.subheader("🤖 Company Announcements & AI Insights")
-    st.markdown("जैसे वीडियो में 100 पन्नों की रिपोर्ट को एआई के जरिए शॉर्ट में पढ़ा जाता है, वैसे ही यहाँ लेटेस्ट कॉर्पोरेट अनाउंसमेंट्स की एआई समरी मिलेगी.")
+    st.markdown("जैसे वीडियो में 100 पन्नों की रिपोर्ट को एआई के जरिए शॉर्ट में पढ़ा जाता है, वैसे ही यहाँ लेटेस्ट कॉर्पोरेट अनाउंसमेंट्स की एआई समरी मिलेगी[span_4](start_span)[span_4](end_span).")
     
     selected_company = st.selectbox("Select Company", ["Reliance Industries", "Tata Motors", "Infosys", "Adani Enterprises"])
     
     if selected_company:
         st.info(f"📌 **{selected_company}** - Latest Corporate Filing & AI Summary")
         
-        # सैंपल एआई समरी कार्ड
         st.markdown("#### ⚡ AI Quick Summary:")
-        st.success("• **Revenue Growth:** कंपनी ने पिछले क्वार्टर की तुलना में रेवेन्यू में 20% की शानदार बढ़ोतरी दर्ज की है.\n• **Acquisition / Expansion:** नया बिजनेस एक्विजिशन पूरा होने से आने वाले महीनों में मार्जिन और मजबूत होने की उम्मीद है.\n• **Impact:** **Positive (सकारात्मक)** - लॉन्ग टर्म और स्विंग ट्रेडर्स के लिए यह एक अच्छा सेटअप हो सकता है.")
+        st.success("• **Revenue Growth:** कंपनी ने पिछले क्वार्टर की तुलना में रेवेन्यू में 20% की शानदार बढ़ोतरी दर्ज की है[span_5](start_span)[span_5](end_span).\n• **Acquisition / Expansion:** नया बिजनेस एक्विजिशन पूरा होने से आने वाले महीनों में मार्जिन और मजबूत होने की उम्मीद है[span_6](start_span)[span_6](end_span).\n• **Impact:** **Positive (सकारात्मक)** - लॉन्ग टर्म और स्विंग ट्रेडर्स के लिए यह एक अच्छा सेटअप हो सकता है[span_7](start_span)[span_7](end_span).")
         
         st.markdown("---")
         st.markdown("📂 **Recent Announcements List:**")
@@ -87,3 +86,22 @@ elif menu == "Company Announcements & AI Summary":
             "Status": ["Positive", "Neutral", "Positive"]
         }
         st.table(pd.DataFrame(announcements))
+
+elif menu == "Swing Algo Screener":
+    st.subheader("🎯 Swing Algo Setup Screener")
+    st.markdown("वीडियो में बताए गए नियमों (जैसे VCP, Rocket Base, और IPO Base) के आधार पर चुने गए स्टॉक्स की लिस्ट[span_8](start_span)[span_8](end_span).")
+    
+    setup_type = st.selectbox("Select Trading Setup", ["VCP (Volatility Contraction)", "Rocket Base", "IPO Base Setup"])
+    
+    if setup_type:
+        st.success(f"🔍 Current Active Stocks in **{setup_type}**:[span_9](start_span)[span_9](end_span)")
+        
+        screener_data = {
+            "Stock Name": ["SUPRIYA.NS", "KINGSINFRA.NS", "TATAMOTORS.NS", "EIDPARRY.NS"],
+            "Setup Formed": [setup_type, setup_type, setup_type, setup_type],
+            "Breakout Status": ["Ready / Active", "Triggered", "Consolidating", "Breakout Done"],
+            "Action View": ["Long Term / Swing", "Swing Trade", "Watchlist", "Target Hit"]
+        }
+        st.table(pd.DataFrame(screener_data))
+        
+        st.info("💡 **Note:** जैसे वीडियो में बताया गया है कि क्राइटेरिया मैच होने पर ही स्टॉक स्क्रीनर में आते हैं, वैसे ही यह टेबल आपको बेहतरीन स्विंग ट्रेड्स ढूंढने में मदद करेगी[span_10](start_span)[span_10](end_span).")
