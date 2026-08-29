@@ -1,4 +1,4 @@
- elif menu == "Live Indices & Gainers/Losers":
+    elif menu == "Live Indices & Gainers/Losers":
     st.subheader("🌐 Live Market Indices & Real-Time Prices")
     st.markdown("Yahoo Finance के माध्यम से सीधे लाइव मार्केट डेटा फेच किया जा रहा है।")
     
