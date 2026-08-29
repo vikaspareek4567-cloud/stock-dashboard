@@ -8,20 +8,19 @@ st.set_page_config(page_title="Pro Stock Explorer Dashboard", layout="wide")
 st.title("🚀 Pro Stock Explorer Dashboard")
 
 # साइडबार नेविगेशन
-menu = st.sidebar.selectbox("Select Menu", ["Dashboard & FII/DII Flow", "Stock Chart & Analysis", "Fundamental Ratios"])
+menu = st.sidebar.selectbox("Select Menu", ["Dashboard & FII/DII Flow", "Stock Chart & Analysis", "Fundamental Ratios", "Company Announcements & AI Summary"])
 
 if menu == "Dashboard & FII/DII Flow":
     st.subheader("📊 Market Overview & FII/DII Activity")
-    st.markdown("यहाँ विदेशी (FII) और घरेलू (DII) निवेशकों के डेटा और निफ्टी की लाइव स्थिति का ट्रैक मिलेगा[span_2](start_span)[span_2](end_span)।")
+    st.markdown("यहाँ विदेशी (FII) और घरेलू (DII) निवेशकों के डेटा और निफ्टी की लाइव स्थिति का ट्रैक मिलेगा.")
     
-    # सैंपल मेट्रिक्स (इसे लाइव एनएसई डेटा से भी जोड़ा जा सकता है)
     col1, col2, col3 = st.columns(3)
     col1.metric("Nifty 50", "24,500", "+1.2%")
     col2.metric("FII Net Flow (Approx)", "₹ -1,200 Cr", "Selling")
     col3.metric("DII Net Flow (Approx)", "₹ +1,800 Cr", "Buying")
     
     st.markdown("---")
-    st.info("💡 टिप: जैसे वीडियो में FII/DII का डेटा देखकर मार्केट का रुख समझा जाता है, वैसे ही यह सेक्शन आपको मार्केट की चाल समझने में मदद करेगा[span_3](start_span)[span_3](end_span)।")
+    st.info("💡 टिप: जैसे वीडियो में FII/DII का डेटा देखकर मार्केट का रुख समझा जाता है, वैसे ही यह सेक्शन आपको मार्केट की चाल समझने में मदद करेगा.")
 
 elif menu == "Stock Chart & Analysis":
     st.subheader("📈 Stock Chart & Moving Averages")
@@ -55,15 +54,36 @@ elif menu == "Stock Chart & Analysis":
 
 elif menu == "Fundamental Ratios":
     st.subheader("📑 Fundamental & Financial Ratios")
-    st.markdown("वीडियो की तरह यहां कंपनियों के मुख्य रेश्यो और फंडामेंटल आंकड़ों की जानकारी मिलेगी[span_4](start_span)[span_4](end_span)।")
+    st.markdown("वीडियो की तरह यहां कंपनियों के मुख्य रेश्यो और फंडामेंटल आंकड़ों की जानकारी मिलेगी.")
     
     comp = st.text_input("Enter Company Name for Ratios", "Reliance Industries")
     if comp:
         st.write(f"**{comp}** के मुख्य वित्तीय अनुपात (Financial Ratios):")
         
-        # टेबल फॉर्मेट में रेश्यो दिखाना
         ratio_data = {
             "Ratio Type": ["Price to Earnings (P/E)", "Price to Book (P/B)", "Debt to Equity", "Return on Equity (ROE)", "Dividend Yield"],
             "Value (Approx)": ["28.5", "3.2", "0.45", "15.2%", "0.6%"]
         }
         st.table(pd.DataFrame(ratio_data))
+
+elif menu == "Company Announcements & AI Summary":
+    st.subheader("🤖 Company Announcements & AI Insights")
+    st.markdown("जैसे वीडियो में 100 पन्नों की रिपोर्ट को एआई के जरिए शॉर्ट में पढ़ा जाता है, वैसे ही यहाँ लेटेस्ट कॉर्पोरेट अनाउंसमेंट्स की एआई समरी मिलेगी.")
+    
+    selected_company = st.selectbox("Select Company", ["Reliance Industries", "Tata Motors", "Infosys", "Adani Enterprises"])
+    
+    if selected_company:
+        st.info(f"📌 **{selected_company}** - Latest Corporate Filing & AI Summary")
+        
+        # सैंपल एआई समरी कार्ड
+        st.markdown("#### ⚡ AI Quick Summary:")
+        st.success("• **Revenue Growth:** कंपनी ने पिछले क्वार्टर की तुलना में रेवेन्यू में 20% की शानदार बढ़ोतरी दर्ज की है.\n• **Acquisition / Expansion:** नया बिजनेस एक्विजिशन पूरा होने से आने वाले महीनों में मार्जिन और मजबूत होने की उम्मीद है.\n• **Impact:** **Positive (सकारात्मक)** - लॉन्ग टर्म और स्विंग ट्रेडर्स के लिए यह एक अच्छा सेटअप हो सकता है.")
+        
+        st.markdown("---")
+        st.markdown("📂 **Recent Announcements List:**")
+        announcements = {
+            "Date": ["30 Oct 2025", "28 Oct 2025", "25 Oct 2025"],
+            "Event Type": ["Financial Results & Earnings", "Share Acquisition Details", "Investor Meet Update"],
+            "Status": ["Positive", "Neutral", "Positive"]
+        }
+        st.table(pd.DataFrame(announcements))
