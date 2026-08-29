@@ -8,7 +8,14 @@ st.set_page_config(page_title="Pro Stock Explorer Dashboard", layout="wide")
 st.title("🚀 Pro Stock Explorer Dashboard")
 
 # साइडबार नेविगेशन
-menu = st.sidebar.selectbox("Select Menu", ["Dashboard & FII/DII Flow", "Stock Chart & Analysis", "Fundamental Ratios", "Company Announcements & AI Summary", "Swing Algo Screener"])
+menu = st.sidebar.selectbox("Select Menu", [
+    "Dashboard & FII/DII Flow", 
+    "Stock Chart & Analysis", 
+    "Fundamental Ratios", 
+    "Company Announcements & AI Summary", 
+    "Swing Algo Screener",
+    "Sector Rotation & Sub-Industries"
+])
 
 if menu == "Dashboard & FII/DII Flow":
     st.subheader("📊 Market Overview & FII/DII Activity")
@@ -103,5 +110,27 @@ elif menu == "Swing Algo Screener":
             "Action View": ["Long Term / Swing", "Swing Trade", "Watchlist", "Target Hit"]
         }
         st.table(pd.DataFrame(screener_data))
+
+elif menu == "Sector Rotation & Sub-Industries":
+    st.subheader("🔄 Sector Rotation & Niche Sub-Industries")
+    st.markdown("बड़े सेक्टर्स के बजाय बिल्कुल खास और स्पेसिफिक सब-इंडस्ट्रीज (जैसे ट्रैक्टर्स, फाइन ज्वेलरी, नेटवर्किंग आदि) की परफॉर्मेंस ट्रैक करें[span_10](start_span)[span_10](end_span).")
+    
+    sub_sector = st.selectbox("Select Niche Sub-Industry", [
+        "Tractors & Farm Equipment", 
+        "Fine Jewelry & Gems", 
+        "Networking & IT Infra", 
+        "Refineries & Speciality Chemicals"
+    ])
+    
+    if sub_sector:
+        st.success(f"📌 Leading Stocks in **{sub_sector}** Sub-Industry:[span_11](start_span)[span_11](end_span)")
         
-        st.info("💡 **Note:** जैसे वीडियो में बताया गया है कि क्राइटेरिया मैच होने पर ही स्टॉक स्क्रीनर में आते हैं, वैसे ही यह टेबल आपको बेहतरीन स्विंग ट्रेड्स ढूंढने में मदद करेगी[span_10](start_span)[span_10](end_span).")
+        sector_data = {
+            "Stock Ticker": ["ESCORTS.NS", "TITAN.NS", "TEJASNET.NS", "RELIANCE.NS"],
+            "Company Name": ["Escorts Kubota", "Titan Company", "Tejas Networks", "Reliance Industries"],
+            "Momentum Status": ["Outperforming", "Strong Bullish", "Consolidating", "Stable"],
+            "Trend Check": ["Active", "Active", "Watch", "Active"]
+        }
+        st.table(pd.DataFrame(sector_data))
+        
+        st.info("💡 **Note:** वीडियो में बताया गया था कि इस तरह की बारीक सब-इंडस्ट्री ट्रैकिंग से असली लीडर स्टॉक चुनने में मदद मिलती है[span_12](start_span)[span_12](end_span).")
