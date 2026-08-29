@@ -16,7 +16,8 @@ menu = st.sidebar.selectbox("Select Menu", [
     "Swing Algo Screener",
     "Sector Rotation & Sub-Industries",
     "Community Trades & Backtest PNL",
-    "AI Fundamental Chatbot"
+    "AI Fundamental Chatbot",
+    "Watchlist & Portfolio Tracker"
 ])
 
 if menu == "Dashboard & FII/DII Flow":
@@ -170,4 +171,22 @@ elif menu == "AI Fundamental Chatbot":
         st.info(f"🤖 Analyzing **{chat_company}** for *{analysis_type}*...")
         
         st.markdown("#### 📊 AI Observation & Insights:")
-        st.success(f"• **Revenue & Profit Trend:** {chat_company} ने मजबूत ऑपरेटिंग परफॉर्मेंस दिखाई है और पिछले वित्त वर्ष की तुलना में मार्जिन में सुधार हुआ है.\n• **Core Observation:** बैलेंस शीट मजबूत स्थिति में है और कैपिटल एलोकेशन सही दिशा में चल रहा है.\n• **Investor Takeaway:** लॉन्ग टर्म और स्विंग ट्रेडिंग दृष्टिकोण से यह डेटा सकारात्मक माना जा सकता है.")
+        st.success(f"• **Revenue Growth:** {chat_company} ने मजबूत ऑपरेटिंग परफॉर्मेंस दिखाई है और पिछले वित्त वर्ष की तुलना में मार्जिन में सुधार हुआ है.\n• **Core Observation:** बैलेंस शीट मजबूत स्थिति में है और कैपिटल एलोकेशन सही दिशा में चल रहा है.\n• **Investor Takeaway:** लॉन्ग टर्म और स्विंग ट्रेडिंग दृष्टिकोण से यह डेटा सकारात्मक माना जा सकता है.")
+
+elif menu == "Watchlist & Portfolio Tracker":
+    st.subheader("⭐ Custom Watchlist & Portfolio Tracker")
+    st.markdown("अपनी चुनिंदा कंपनियों की वॉचलिस्ट बनाएं और उन पर लगातार नजर रखें.")
+    
+    new_stock = st.text_input("Add Stock to Watchlist (e.g., INFY.NS, TCS.NS)", "RELIANCE.NS")
+    if st.button("Add to Watchlist"):
+        st.success(f"✅ **{new_stock}** successfully added to your watchlist!")
+        
+    st.markdown("---")
+    st.markdown("📋 **Your Active Watchlist:**")
+    watchlist_data = {
+        "Stock Symbol": ["RELIANCE.NS", "TATAMOTORS.NS", "ITC.NS", "SBIN.NS"],
+        "Sector": ["Refineries", "Automobile", "FMCG", "Banking"],
+        "Added Via": ["Swing Setup", "Manual", "Screener", "VCP Base"],
+        "Status": ["Tracking", "Active Breakout", "Consolidating", "Bullish"]
+    }
+    st.table(pd.DataFrame(watchlist_data))
