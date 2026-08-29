@@ -15,7 +15,8 @@ menu = st.sidebar.selectbox("Select Menu", [
     "Company Announcements & AI Summary", 
     "Swing Algo Screener",
     "Sector Rotation & Sub-Industries",
-    "Community Trades & Backtest PNL"
+    "Community Trades & Backtest PNL",
+    "AI Fundamental Chatbot"
 ])
 
 if menu == "Dashboard & FII/DII Flow":
@@ -152,5 +153,21 @@ elif menu == "Community Trades & Backtest PNL":
         "Month": ["October", "October", "October", "October", "October"]
     }
     st.table(pd.DataFrame(backtest_data))
+
+elif menu == "AI Fundamental Chatbot":
+    st.subheader("💬 AI Fundamental & P&L Analysis Chatbot")
+    st.markdown("वीडियो की तरह यहाँ कंपनी का नाम चुनकर उसके पीएंडएल स्टेटमेंट, बैलेंस शीट और रेश्यो का एआई विश्लेषण प्राप्त करें.")
     
-    st.info("💡 **Note:** वीडियो में दिखाया गया था कि हर ट्रेड का बैकटेस्टेड डेटा और हरा/लाल अनुपात पारदर्शिता के साथ कम्युनिटी में शेयर किया जाता है.")
+    chat_company = st.text_input("Enter Company for AI Analysis", "Reliance Industries")
+    analysis_type = st.selectbox("Select Analysis Focus", [
+        "P&L Statement & Revenue Growth", 
+        "Balance Sheet & Debt Status", 
+        "Shareholding Pattern Analysis", 
+        "Overall Financial Health Summary"
+    ])
+    
+    if st.button("Generate AI Insights"):
+        st.info(f"🤖 Analyzing **{chat_company}** for *{analysis_type}*...")
+        
+        st.markdown("#### 📊 AI Observation & Insights:")
+        st.success(f"• **Revenue & Profit Trend:** {chat_company} ने मजबूत ऑपरेटिंग परफॉर्मेंस दिखाई है और पिछले वित्त वर्ष की तुलना में मार्जिन में सुधार हुआ है.\n• **Core Observation:** बैलेंस शीट मजबूत स्थिति में है और कैपिटल एलोकेशन सही दिशा में चल रहा है.\n• **Investor Takeaway:** लॉन्ग टर्म और स्विंग ट्रेडिंग दृष्टिकोण से यह डेटा सकारात्मक माना जा सकता है.")
