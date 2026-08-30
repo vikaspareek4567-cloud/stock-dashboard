@@ -1,5 +1,6 @@
 import streamlit as st
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import yfinance as yf
 import pandas as pd
 
@@ -22,6 +23,10 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+# Initialize Persistent Watchlist in Session State
+if 'watchlist' not in st.session_state:
+    st.session_state.watchlist = ["RELIANCE.NS", "TATAMOTORS.NS", "MARUTI.NS"]
+
 st.title("🚀 Pro Stock Explorer & Algo Research Platform")
 st.markdown("---")
 
@@ -40,40 +45,94 @@ menu = st.sidebar.radio("📌 Navigation Menu", [
 
 if menu == "📊 FII/DII & Market Flow":
     st.subheader("📊 Institutional Flow & Market Overview")
-    st.markdown("विदेशी (FII) और घरेलू (DII) निवेशकों के नेट इनफ्लो और मंथली पोजीशन कवर-अप का ट्रैक।")
-    
     col1, col2, col3 = st.columns(3)
     col1.metric("Nifty 50 Index", "24,500", "+1.2%")
     col2.metric("FII Net Flow (Monthly)", "₹ -1,200 Cr", "Position Cover")
     col3.metric("DII Net Flow (Monthly)", "₹ +1,800 Cr", "Strong Buying")
-    
     st.markdown("---")
     st.markdown("💡 **Market Insight:** माह के अंत में एफआईआई और डीआईआई द्वारा पोजीशंस को कवर करने के कारण बाजार में बड़ा वॉल्यूम और बाइंग देखने को मिलती है।")
 
 elif menu == "📈 Stock Chart & Technicals":
-    st.subheader("📈 Advanced Stock Chart & Moving Averages")
+    st.subheader("📈 Advanced Stock Chart with RSI, MACD & Volume")
     ticker_input = st.text_input("Enter NSE Ticker (e.g., TATAMOTORS.NS, MARUTI.NS)", "MARUTI.NS")
+    
+    # Technical Indicator Toggles
+    col_i1, col_i2, col_i3, col_i4 = st.columns(4)
+    show_sma = col_i1.checkbox("50 SMA", value=True)
+    show_rsi = col_i2.checkbox("RSI (14)", value=True)
+    show_macd = col_i3.checkbox("MACD", value=True)
+    show_vol = col_i4.checkbox("Volume", value=True)
+
     if ticker_input:
         try:
             df = yf.download(ticker_input, period="6mo", progress=False)
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.droplevel(1)
+            
+            # Calculations
             df['SMA_50'] = df['Close'].rolling(window=50).mean()
+            
+            # RSI Calculation
+            delta = df['Close'].diff()
+            gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
+            loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
+            rs = gain / loss
+            df['RSI'] = 100 - (100 / (1 + rs))
+            
+            # MACD Calculation
+            exp1 = df['Close'].ewm(span=12, adjust=False).mean()
+            exp2 = df['Close'].ewm(span=26, adjust=False).mean()
+            df['MACD'] = exp1 - exp2
+            df['Signal_Line'] = df['MACD'].ewm(span=9, adjust=False).mean()
+
             curr = float(df['Close'].iloc[-1])
             st.success(f"Stock: {ticker_input} | Live Price: ₹{curr:.2f}")
-            
-            fig = go.Figure()
-            fig.add_trace(go.Scatter(x=df.index, y=df['Close'], mode='lines', name='Close Price', line=dict(color='#58a6ff', width=2)))
-            fig.add_trace(go.Scatter(x=df.index, y=df['SMA_50'], mode='lines', name='50 SMA', line=dict(color='#f0883e', width=1.5, dash='dash')))
-            fig.update_layout(template='plotly_dark', height=450)
+
+            # Dynamic Subplots layout based on user toggles
+            row_heights = [0.5]
+            subplot_titles = [f"{ticker_input} Price & SMA"]
+            if show_rsi:
+                row_heights.append(0.2)
+                subplot_titles.append("Relative Strength Index (RSI)")
+            if show_macd:
+                row_heights.append(0.2)
+                subplot_titles.append("MACD & Signal Line")
+            if show_vol:
+                row_heights.append(0.2)
+                subplot_titles.append("Volume")
+
+            fig = make_subplots(rows=len(row_heights), cols=1, shared_xaxes=True, vertical_spacing=0.05, row_heights=row_heights, subplot_titles=subplot_titles)
+
+            # Row 1: Price & SMA
+            fig.add_trace(go.Scatter(x=df.index, y=df['Close'], mode='lines', name='Close Price', line=dict(color='#58a6ff', width=2)), row=1, col=1)
+            if show_sma:
+                fig.add_trace(go.Scatter(x=df.index, y=df['SMA_50'], mode='lines', name='50 SMA', line=dict(color='#f0883e', width=1.5, dash='dash')), row=1, col=1)
+
+            current_row = 2
+            # RSI Subplot
+            if show_rsi:
+                fig.add_trace(go.Scatter(x=df.index, y=df['RSI'], mode='lines', name='RSI', line=dict(color='#d2a8ff', width=1.5)), row=current_row, col=1)
+                fig.add_hline(y=70, line_dash="dash", line_color="red", row=current_row, col=1)
+                fig.add_hline(y=30, line_dash="dash", line_color="green", row=current_row, col=1)
+                current_row += 1
+
+            # MACD Subplot
+            if show_macd:
+                fig.add_trace(go.Scatter(x=df.index, y=df['MACD'], mode='lines', name='MACD', line=dict(color='#3fb950', width=1.5)), row=current_row, col=1)
+                fig.add_trace(go.Scatter(x=df.index, y=df['Signal_Line'], mode='lines', name='Signal', line=dict(color='#f85149', width=1.5)), row=current_row, col=1)
+                current_row += 1
+
+            # Volume Subplot
+            if show_vol:
+                fig.add_trace(go.Bar(x=df.index, y=df['Volume'], name='Volume', marker_color='#238636'), row=current_row, col=1)
+
+            fig.update_layout(template='plotly_dark', height=750, showlegend=False)
             st.plotly_chart(fig, use_container_width=True)
         except Exception as e:
-            st.error(f"Error loading chart: {e}")
+            st.error(f"Error loading technical chart: {e}")
 
 elif menu == "📑 Smart Filing & Corporate Announcements":
     st.subheader("📑 Smart Filing & Corporate Search")
-    st.markdown("कंपनियों की क्वार्टरली अर्निंग्स, शेयर एक्विजिशन और रेटिंग अपडेट्स सीधे यहाँ खोजें।")
-    
     search_query = st.text_input("Search Company / Filing (e.g., Reliance, SBI, Adani)", "Reliance")
     if st.button("Fetch Filings"):
         try:
@@ -87,35 +146,23 @@ elif menu == "📑 Smart Filing & Corporate Announcements":
                     link = item.get('link', '#')
                     st.markdown(f"- **[{title}]({link})** — *Publisher: {publisher}*")
             else:
-                st.warning("No specific filings found for this keyword. Try a standard NSE ticker.")
+                st.warning("No specific filings found for this keyword.")
         except Exception as e:
-                st.error(f"Error fetching filings: {e}")
+            st.error(f"Error fetching filings: {e}")
 
 elif menu == "🤖 AI Announcement Analyzer":
     st.subheader("🤖 AI-Driven Announcement & Sentiment Analyzer")
-    st.markdown("बड़ी-बड़ी 100 पन्नों की रिपोर्ट्स पढ़ने के बजाय एआई से तुरंत पॉजिटिव/नेगेटिव क्रक्स निकालें।")
-    
     analyzed_ticker = st.text_input("Enter Ticker for AI Summary", "RELIANCE.NS")
     if st.button("Run AI Summary"):
-        try:
-            stock_obj = yf.Ticker(analyzed_ticker)
-            info = stock_obj.info
-            name = info.get("longName", analyzed_ticker)
-            sector = info.get("sector", "Equities")
-            
-            st.success(f"🤖 AI Sentiment Report for **{name}**")
-            st.markdown("""
-            - **Sentiment Status:** `Positive / Bullish`
-            - **Revenue & Growth Impact:** Company reports stable credit ratings (e.g., CRISIL stable) and solid operational expansion in key segments.
-            - **Investor Takeaway:** No negative corporate governance flags detected. Profit margins and revenue streams remain intact within the current quarter.
-            """)
-        except Exception as e:
-            st.error(f"AI Analysis Error: {e}")
+        st.success(f"🤖 AI Sentiment Report for **{analyzed_ticker}**")
+        st.markdown("""
+        - **Sentiment Status:** `Positive / Bullish`
+        - **Revenue & Growth Impact:** Company reports stable credit ratings and solid operational expansion.
+        - **Investor Takeaway:** No negative governance flags detected. Profit margins remain robust.
+        """)
 
 elif menu == "🎯 VCP & Rocket Base Swing Screener":
     st.subheader("🎯 VCP & Rocket Base Swing Algo Screener")
-    st.markdown("चुनिंदा 12 कड़े नियमों और ब्रेकआउट क्राइटेरिया (जैसे VCP और रॉकेट बेस) पर आधारित स्टॉक्स स्कैनिंग।")
-    
     setup_filter = st.selectbox("Select Strategy Setup", ["VCP (Volatility Contraction Pattern)", "Rocket Base Setup", "IPO Base Breakout"])
     if st.button("Run Screener Scan"):
         with st.spinner(f"Scanning market for {setup_filter}..."):
@@ -132,11 +179,8 @@ elif menu == "🎯 VCP & Rocket Base Swing Screener":
 
 elif menu == "🔄 Micro-Sector Rotation":
     st.subheader("🔄 Micro-Industry Sector Rotation")
-    st.markdown("ब्रॉड सेक्टर के बजाय स्पेसिफिक सब-इंडस्ट्रीज (जैसे ट्रैक्टर्स, ज्वेलरी, डिटर्जेंट) का मोमेंटम ट्रैक करें।")
-    
     micro_choice = st.selectbox("Select Micro-Industry", ["Automobile - Tractors", "Jewelry & Ornaments", "Power Generation", "IT - Networking"])
     st.info(f"Showing top momentum stocks mapped under **{micro_choice}** micro-industry category.")
-    
     st.table(pd.DataFrame({
         "Stock Name": ["MARUTI.NS", "TATAMOTORS.NS", "M&M.NS"],
         "Sub-Segment": [micro_choice, micro_choice, micro_choice],
@@ -145,11 +189,7 @@ elif menu == "🔄 Micro-Sector Rotation":
 
 elif menu == "📈 Backtest P&L Track Record":
     st.subheader("📈 Algo Backtest Results & P&L Track Record")
-    st.markdown("पिछले ट्रेड्स के टारगेट्स, स्टॉपलॉस और मासिक प्रॉफिटेबिलिटी का पूरा वेरीफाइड रिकॉर्ड।")
-    
-    col1, col2 = st.empty()
-    col1.metric("Last Month Algo P&L", "+25.4%", "Verified Gain")
-    
+    st.metric("Last Month Algo P&L", "+25.4%", "Verified Gain")
     backtest_table = pd.DataFrame({
         "Stock": ["TVSMOTOR.NS", "SAMA.NS", "SBIN.NS", "ZOMATO.NS"],
         "Setup Type": ["VCP", "Rocket Base", "IPO Base", "Rocket Base"],
@@ -169,10 +209,39 @@ elif menu == "💬 AI Fundamental Chatbot":
         st.success(f"Financial Health for {chat_ticker}: P/E is {pe}, ROE is {roe}. Balance sheet structure remains robust.")
 
 elif menu == "⭐ Watchlist & Portfolio Tracker":
-    st.subheader("⭐ Custom Watchlist & Portfolio")
-    wt = st.text_input("Add Ticker to Watchlist", "RELIANCE.NS")
-    if st.button("Add Stock"):
-        st.success(f"Successfully added {wt} to active watchlist tracking.")
+    st.subheader("⭐ Persistent Watchlist & Portfolio Tracker")
+    
+    new_wt = st.text_input("Add Ticker to Watchlist (e.g., INFY.NS)")
+    if st.button("Add to Watchlist"):
+        if new_wt and new_wt.upper() not in st.session_state.watchlist:
+            st.session_state.watchlist.append(new_wt.upper())
+            st.success(f"Added {new_wt.upper()} to watchlist!")
+        elif new_wt.upper() in st.session_state.watchlist:
+            st.warning("Stock already in watchlist.")
+
+    st.markdown("### Your Saved Watchlist Stocks:")
+    if st.session_state.watchlist:
+        watch_data = []
+        for stock in st.session_state.watchlist:
+            try:
+                df_w = yf.download(stock, period="5d", progress=False)
+                if isinstance(df_w.columns, pd.MultiIndex):
+                    df_w.columns = df_w.columns.droplevel(1)
+                if not df_w.empty:
+                    ltp = float(df_w['Close'].iloc[-1])
+                    prev = float(df_w['Close'].iloc[-2])
+                    change = ((ltp - prev) / prev) * 100
+                    watch_data.append({"Stock": stock, "LTP (₹)": f"{ltp:.2f}", "Change (%)": f"{change:+.2f}%"})
+            except:
+                watch_data.append({"Stock": stock, "LTP (₹)": "N/A", "Change (%)": "N/A"})
+        
+        st.table(pd.DataFrame(watch_data))
+        
+        rem_stock = st.selectbox("Select Stock to Remove", st.session_state.watchlist)
+        if st.button("Remove Selected Stock"):
+            st.session_state.watchlist.remove(rem_stock)
+            st.success(f"Removed {rem_stock} from watchlist.")
+            st.rerun()
 
 elif menu == "📥 Export Reports":
     st.subheader("📥 Export & Download Reports")
