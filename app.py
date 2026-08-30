@@ -7,7 +7,8 @@ st.set_page_config(page_title="Pro Stock Explorer Dashboard", layout="wide")
 
 st.title("🚀 Pro Stock Explorer Dashboard (Live Data)")
 
-menu = st.sidebar.selectbox("Select Menu", [
+# यहाँ selectbox की जगह radio का उपयोग किया गया है ताकि सारे विकल्प बाहर दिखें
+menu = st.sidebar.radio("Navigation Menu", [
     "Dashboard & FII/DII Flow", 
     "Stock Chart & Analysis", 
     "Fundamental Ratios", 
